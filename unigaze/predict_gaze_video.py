@@ -155,7 +155,7 @@ if __name__ == "__main__":
 	write_image = args.write_image
 
 	device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-
+	
 	if args.model_name is not None:
 		import unigaze
 		model = unigaze.load(args.model_name, device=device)
@@ -172,11 +172,14 @@ if __name__ == "__main__":
 	focal_norm = 960 # focal length of normalized camera
 	distance_norm = 600  # normalized distance between eye and camera
 	roi_size = (224, 224)  # size of cropped eye image
+	
 	try:
-		fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, flip_input=False)
-	except:
-		fa = face_alignment.FaceAlignment(face_alignment.LandmarksType._2D, flip_input=False)
+		fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, flip_input=False,device='cpu')
+	except Exception as e:
+		#fa = face_alignment.FaceAlignment(face_alignment.LandmarksType._2D, flip_input=False)
 
+		print("FaceAlignment init failed:", e)
+		raise
 	resize_factor = 0.5
 
 	## if input is a folder
@@ -220,20 +223,23 @@ if __name__ == "__main__":
 
 		frame_idx = 0
 		pbar = tqdm(total=num_frames)
+		
 		while(True):
 			pbar.update(1)
 			ret, image_original = cap.read()
+			print("frame_idx =", frame_idx, "ret =", ret)
 			if not ret:
+				print("no ret")
 				break
-
+			
 			if resize_factor >= 1:
 				image_resize = image_original.copy()
 			else:
 				image_resize = cv2.resize(image_original, dsize=None, fx=resize_factor, fy=resize_factor, interpolation = cv2.INTER_AREA)
-			
 			image_resize = cv2.cvtColor(image_resize, cv2.COLOR_BGR2RGB)
+			
 			preds = fa.get_landmarks(image_resize)
-
+			
 
 			if preds is not None:
 				landmarks_record = {}

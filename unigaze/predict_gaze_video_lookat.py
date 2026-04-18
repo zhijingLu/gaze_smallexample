@@ -137,15 +137,6 @@ def compute_angle_between_vectors(v1, v2):
     v1 = np.asarray(v1).reshape(-1)
     v2 = np.asarray(v2).reshape(-1)
 
-    norm1 = np.linalg.norm(v1)
-    norm2 = np.linalg.norm(v2)
-
-    if norm1 == 0 or norm2 == 0:
-        return None
-
-    v1 = v1 / norm1
-    v2 = v2 / norm2
-
     cos_sim = np.clip(np.dot(v1, v2), -1.0, 1.0)
     angle_deg = np.degrees(np.arccos(cos_sim))
     return angle_deg
